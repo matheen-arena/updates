@@ -1,5 +1,5 @@
 {
-  "_comment": "Official feeds collected daily by scripts/fetch_feeds.py. topic must match a topic id below; kind is news, release or blog; optional limit = max items kept per source (default 40).",
+  "_comment": "Official feeds collected daily by scripts/fetch_feeds.py. topic must match a topic id below; kind is news, release or blog; home is the web page the sidebar links to (the feed url itself would show raw XML); optional limit = max items kept per source (default 40).",
   "topics": [
     {
       "id": "aws",
@@ -34,112 +34,128 @@
       "kind": "news",
       "name": "AWS What's New",
       "url": "https://aws.amazon.com/about-aws/whats-new/recent/feed/",
-      "limit": 150
+      "limit": 150,
+      "home": "https://aws.amazon.com/new/"
     },
     {
       "id": "aws-news-blog",
       "topic": "aws",
       "kind": "blog",
       "name": "AWS News Blog",
-      "url": "https://aws.amazon.com/blogs/aws/feed/"
+      "url": "https://aws.amazon.com/blogs/aws/feed/",
+      "home": "https://aws.amazon.com/blogs/aws/"
     },
     {
       "id": "aws-containers-blog",
       "topic": "aws",
       "kind": "blog",
       "name": "AWS Containers Blog",
-      "url": "https://aws.amazon.com/blogs/containers/feed/"
+      "url": "https://aws.amazon.com/blogs/containers/feed/",
+      "home": "https://aws.amazon.com/blogs/containers/"
     },
     {
       "id": "k8s-blog",
       "topic": "kubernetes",
       "kind": "blog",
       "name": "Kubernetes Blog",
-      "url": "https://kubernetes.io/feed.xml"
+      "url": "https://kubernetes.io/feed.xml",
+      "home": "https://kubernetes.io/blog/"
     },
     {
       "id": "k8s-releases",
       "topic": "kubernetes",
       "kind": "release",
       "name": "Kubernetes releases",
-      "url": "https://github.com/kubernetes/kubernetes/releases.atom"
+      "url": "https://github.com/kubernetes/kubernetes/releases.atom",
+      "home": "https://github.com/kubernetes/kubernetes/releases"
     },
     {
       "id": "argocd-releases",
       "topic": "argocd",
       "kind": "release",
       "name": "Argo CD releases",
-      "url": "https://github.com/argoproj/argo-cd/releases.atom"
+      "url": "https://github.com/argoproj/argo-cd/releases.atom",
+      "home": "https://github.com/argoproj/argo-cd/releases"
     },
     {
       "id": "argo-blog",
       "topic": "argocd",
       "kind": "blog",
       "name": "Argo Project blog",
-      "url": "https://blog.argoproj.io/feed"
+      "url": "https://blog.argoproj.io/feed",
+      "home": "https://blog.argoproj.io/"
     },
     {
       "id": "grafana-blog",
       "topic": "grafana",
       "kind": "blog",
       "name": "Grafana Labs blog",
-      "url": "https://grafana.com/blog/index.xml"
+      "url": "https://grafana.com/blog/index.xml",
+      "home": "https://grafana.com/blog/"
     },
     {
       "id": "grafana-releases",
       "topic": "grafana",
       "kind": "release",
       "name": "Grafana releases",
-      "url": "https://github.com/grafana/grafana/releases.atom"
+      "url": "https://github.com/grafana/grafana/releases.atom",
+      "home": "https://github.com/grafana/grafana/releases"
     },
     {
       "id": "loki-releases",
       "topic": "grafana",
       "kind": "release",
       "name": "Loki releases",
-      "url": "https://github.com/grafana/loki/releases.atom"
+      "url": "https://github.com/grafana/loki/releases.atom",
+      "home": "https://github.com/grafana/loki/releases"
     },
     {
       "id": "mimir-releases",
       "topic": "grafana",
       "kind": "release",
       "name": "Mimir releases",
-      "url": "https://github.com/grafana/mimir/releases.atom"
+      "url": "https://github.com/grafana/mimir/releases.atom",
+      "home": "https://github.com/grafana/mimir/releases"
     },
     {
       "id": "tempo-releases",
       "topic": "grafana",
       "kind": "release",
       "name": "Tempo releases",
-      "url": "https://github.com/grafana/tempo/releases.atom"
+      "url": "https://github.com/grafana/tempo/releases.atom",
+      "home": "https://github.com/grafana/tempo/releases"
     },
     {
       "id": "alloy-releases",
       "topic": "grafana",
       "kind": "release",
       "name": "Alloy releases",
-      "url": "https://github.com/grafana/alloy/releases.atom"
+      "url": "https://github.com/grafana/alloy/releases.atom",
+      "home": "https://github.com/grafana/alloy/releases"
     },
     {
       "id": "terraform-releases",
       "topic": "terraform",
       "kind": "release",
       "name": "Terraform releases",
-      "url": "https://github.com/hashicorp/terraform/releases.atom"
+      "url": "https://github.com/hashicorp/terraform/releases.atom",
+      "home": "https://github.com/hashicorp/terraform/releases"
     },
     {
       "id": "tf-aws-provider-releases",
       "topic": "terraform",
       "kind": "release",
       "name": "AWS provider releases",
-      "url": "https://github.com/hashicorp/terraform-provider-aws/releases.atom"
+      "url": "https://github.com/hashicorp/terraform-provider-aws/releases.atom",
+      "home": "https://github.com/hashicorp/terraform-provider-aws/releases"
     },
     {
       "id": "hashicorp-blog",
       "topic": "terraform",
       "kind": "blog",
       "name": "HashiCorp blog",
-      "url": "https://www.hashicorp.com/blog/feed.xml"
+      "url": "https://www.hashicorp.com/blog/feed.xml",
+      "home": "https://www.hashicorp.com/blog"
     }
   ]
 }

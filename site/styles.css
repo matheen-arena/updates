@@ -132,8 +132,7 @@ mark { background: var(--hit); color: inherit; border-radius: 2px; }
 
 /* ================= updates page ================= */
 .side button .tl { display: inline-flex; align-items: center; gap: 8px; }
-.side button img, .dot-all { width: 18px; height: 18px; flex: none; border-radius: 4px; object-fit: contain; }
-.dot-all { display: inline-block; background: conic-gradient(#ff9900 0 25%, #326ce5 0 50%, #ef7b4d 0 75%, #844fba 0); border-radius: 50%; }
+.side button img { width: 18px; height: 18px; flex: none; border-radius: 4px; object-fit: contain; }
 .side-sub { margin-top: 18px; font-size: 13px; }
 .sources { padding: 0 20px !important; }
 .sources li { display: flex; gap: 6px; align-items: baseline; font-size: 12px; line-height: 18px; padding: 2px 0; }
@@ -160,18 +159,15 @@ mark { background: var(--hit); color: inherit; border-radius: 2px; }
 .k-news { color: #006ce0; border-color: #b8d8ff; background: #f0f7ff; }
 .k-release { color: #00802f; border-color: #b6e3c3; background: #effff1; }
 .k-blog { color: #6b2ecb; border-color: #d6c1fb; background: #f6f0ff; }
-.badge.pre { color: #8d4d00; border-color: #ffd28a; background: #fff5e6; }
 .badge.new { color: #fff; background: #d91515; border-color: #d91515; }
 :root[data-theme="dark"] .k-news { background: #001129; border-color: #0b3b75; color: #75cfff; }
 :root[data-theme="dark"] .k-release { background: #001a02; border-color: #11591c; color: #5ce06a; }
 :root[data-theme="dark"] .k-blog { background: #1d0f35; border-color: #4b2a85; color: #c9a7ff; }
-:root[data-theme="dark"] .badge.pre { background: #2a1700; border-color: #6b3d00; color: #ffb347; }
-@media (prefers-color-scheme: dark) {
+:root[data-theme="dark"] @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .k-news { background: #001129; border-color: #0b3b75; color: #75cfff; }
   :root:not([data-theme="light"]) .k-release { background: #001a02; border-color: #11591c; color: #5ce06a; }
   :root:not([data-theme="light"]) .k-blog { background: #1d0f35; border-color: #4b2a85; color: #c9a7ff; }
-  :root:not([data-theme="light"]) .badge.pre { background: #2a1700; border-color: #6b3d00; color: #ffb347; }
-}
+  :root:not([data-theme="light"]) }
 .item h3 { margin: 4px 0 2px; font-size: 15px; line-height: 21px; font-weight: 700; }
 .item h3 a { color: var(--fg); }
 .item h3 a:hover { color: var(--link); }

@@ -9,7 +9,7 @@
 
   const KIND = { news: "News", release: "Release", blog: "Blog" };
   const PAGE = 60;
-  const state = { topic: "all", kind: "all", q: "", pre: false, newOnly: false, shown: PAGE };
+  const state = { topic: "all", kind: "all", q: "", newOnly: false, shown: PAGE };
   // "New" = published after your previous session. The baseline is fixed for this browser session, so
   // reloading doesn't clear the badges; the saved time only moves forward for the next session.
   const session = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
@@ -39,7 +39,7 @@
   function matches(it, ignoreTopic) {
     if (!ignoreTopic && state.topic !== "all" && it.topic !== state.topic) return false;
     if (state.kind !== "all" && it.kind !== state.kind) return false;
-    if (!state.pre && it.prerelease) return false;
+    if (it.prerelease) return false;   // stable releases only (rc / beta / alpha are skipped)
     if (state.newOnly && Date.parse(it.date) <= lastVisit) return false;
     const ws = words(state.q);
     if (ws.length) { const hay = (it.title + " " + it.summary + " " + (SOURCES[it.source]?.name || "") + " " + (TOPICS[it.topic]?.name || "")).toLowerCase(); if (!ws.every(w => hay.includes(w))) return false; }
@@ -50,10 +50,10 @@
     const counts = {};
     let all = 0;
     for (const it of DATA.items) if (matches(it, true)) { counts[it.topic] = (counts[it.topic] || 0) + 1; all++; }
-    $("#topics").innerHTML = [`<li><button type="button" data-topic="all" class="${state.topic === "all" ? "is-active" : ""}"><span class="tl"><span class="dot-all" aria-hidden="true"></span>All topics</span><span class="n">${all}</span></button></li>`]
+    $("#topics").innerHTML = [`<li><button type="button" data-topic="all" class="${state.topic === "all" ? "is-active" : ""}"><span class="tl"><img src="logo.svg" alt="" />All topics</span><span class="n">${all}</span></button></li>`]
       .concat(DATA.topics.map(t => `<li><button type="button" data-topic="${t.id}" class="${state.topic === t.id ? "is-active" : ""}"><span class="tl"><img src="${esc(t.logo)}" alt="" />${esc(t.name)}</span><span class="n">${counts[t.id] || 0}</span></button></li>`)).join("");
     $("#sources").innerHTML = DATA.sources.filter(s => state.topic === "all" || s.topic === state.topic)
-      .map(s => `<li class="${s.ok ? "" : "is-err"}" title="${esc(s.ok ? s.count + " items" : "Not refreshed today: " + (s.error || "error"))}"><span class="st" aria-hidden="true">${s.ok ? "●" : "▲"}</span><a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a></li>`).join("");
+      .map(s => `<li class="${s.ok ? "" : "is-err"}" title="${esc(s.ok ? s.count + " items" : "Not refreshed today: " + (s.error || "error"))}"><span class="st" aria-hidden="true">${s.ok ? "●" : "▲"}</span><a href="${esc(safeUrl(s.home || s.url))}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a></li>`).join("");
   }
 
   function renderFeed() {
@@ -69,7 +69,7 @@
       html += `<li class="item">
         <img class="logo" src="${esc(t.logo)}" alt="${esc(t.name)}" width="28" height="28" />
         <div class="body">
-          <p class="meta"><span class="badge k-${it.kind}">${KIND[it.kind] || it.kind}</span>${it.prerelease ? '<span class="badge pre">Pre-release</span>' : ""}${isNew ? '<span class="badge new">New</span>' : ""}<span class="src">${esc(s.name || it.source)}</span><time datetime="${esc(it.date)}" title="${esc(d.toLocaleString())}">${ago(d)}</time></p>
+          <p class="meta"><span class="badge k-${it.kind}">${KIND[it.kind] || it.kind}</span>${isNew ? '<span class="badge new">New</span>' : ""}<span class="src">${esc(s.name || it.source)}</span><time datetime="${esc(it.date)}" title="${esc(d.toLocaleString())}">${ago(d)}</time></p>
           <h3><a href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener noreferrer">${mark(it.title, ws)}</a></h3>
           ${it.summary ? `<p class="sum">${mark(it.summary, ws)}</p>` : ""}
         </div></li>`;
@@ -94,7 +94,6 @@
     $$("#kinds [data-kind]").forEach(x => x.setAttribute("aria-checked", String(x === b)));
     render();
   });
-  $("#pre").addEventListener("change", e => { state.pre = e.target.checked; render(); });
   $("#new-only").addEventListener("change", e => { state.newOnly = e.target.checked; render(); });
   $("#more").addEventListener("click", () => { state.shown += PAGE; renderFeed(); });
   let t;

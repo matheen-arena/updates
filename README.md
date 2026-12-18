@@ -28,13 +28,13 @@ sources.json ──► scripts/fetch_feeds.py ──► site/data/updates.json �
 | Grafana | Grafana Labs blog, releases of Grafana, Loki, Mimir, Tempo and Alloy |
 | Terraform | hashicorp/terraform releases, AWS provider releases, HashiCorp blog |
 
-To add one, append an entry to `sources` in `sources.json` (`topic` = an existing topic id, `kind` = `news`, `release` or `blog`, optional `limit` = max items kept, default 40; AWS What's New uses 150 because it posts dozens a day). To add a topic, add it to `topics` with a logo in `site/logos/`.
+To add one, append an entry to `sources` in `sources.json` (`topic` = an existing topic id, `kind` = `news`, `release` or `blog`, `home` = the web page the sidebar links to, optional `limit` = max items kept, default 40; AWS What's New uses 150 because it posts dozens a day). To add a topic, add it to `topics` with a logo in `site/logos/`.
 
 ## The page
 
 - Topic menu with counts, **News / Releases / Blogs** filter, search (press `/`).
 - Grouped by day; a red **New** badge marks items published since your previous visit (it stays put while you browse and reload), and *Only new since my last visit* hides the rest.
-- Pre-releases (rc, beta, alpha) are hidden unless you tick *Show pre-releases*.
+- Only stable releases are shown; pre-releases (rc, beta, alpha) are skipped.
 - Links: `?topic=grafana` opens one topic, `?q=eks` pre-fills the search.
 
 ## One-time setup

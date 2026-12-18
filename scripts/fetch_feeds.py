@@ -119,7 +119,8 @@ def main():
     with cf.ThreadPoolExecutor(max_workers=8) as pool:
         for src, got, err in pool.map(lambda s: collect(s, since), cfg["sources"]):
             items += got
-            status.append(dict(id=src["id"], name=src["name"], topic=src["topic"], kind=src["kind"], url=src["url"], ok=err is None, count=len(got), error=err))
+            status.append(dict(id=src["id"], name=src["name"], topic=src["topic"], kind=src["kind"], url=src["url"],
+                                home=src.get("home") or src["url"], ok=err is None, count=len(got), error=err))
             print(f"{'OK ' if err is None else 'ERR'} {src['id']:28} {len(got):3} {err or ''}", file=sys.stderr)
     seen, unique = set(), []
     for it in sorted(items, key=lambda x: x["date"], reverse=True):
