@@ -9,7 +9,7 @@
 
   const KIND = { news: "News", release: "Release", blog: "Blog" };
   const PAGE = 60;
-  const state = { topic: "all", kind: "all", q: "", newOnly: false, shown: PAGE };
+  const state = { topic: "all", kind: "all", q: "", shown: PAGE };
   // "New" = published after your previous session. The baseline is fixed for this browser session, so
   // reloading doesn't clear the badges; the saved time only moves forward for the next session.
   const session = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
@@ -40,7 +40,6 @@
     if (!ignoreTopic && state.topic !== "all" && it.topic !== state.topic) return false;
     if (state.kind !== "all" && it.kind !== state.kind) return false;
     if (it.prerelease) return false;   // stable releases only (rc / beta / alpha are skipped)
-    if (state.newOnly && Date.parse(it.date) <= lastVisit) return false;
     const ws = words(state.q);
     if (ws.length) { const hay = (it.title + " " + it.summary + " " + (SOURCES[it.source]?.name || "") + " " + (TOPICS[it.topic]?.name || "")).toLowerCase(); if (!ws.every(w => hay.includes(w))) return false; }
     return true;
@@ -94,7 +93,6 @@
     $$("#kinds [data-kind]").forEach(x => x.setAttribute("aria-checked", String(x === b)));
     render();
   });
-  $("#new-only").addEventListener("change", e => { state.newOnly = e.target.checked; render(); });
   $("#more").addEventListener("click", () => { state.shown += PAGE; renderFeed(); });
   let t;
   $("#q").addEventListener("input", e => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value.trim(); state.shown = PAGE; render(); }, 100); });
@@ -107,7 +105,6 @@
     document.documentElement.dataset.theme = dark ? "light" : "dark";
     store.set("visual-mode", dark ? "light" : "dark");
   });
-  if (!lastVisit) $("#new-only").closest("label").hidden = true;
 
   fetch("data/updates.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
     DATA = d;
