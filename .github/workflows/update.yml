@@ -1,0 +1,51 @@
+# Rebuilds and publishes updates.matheenaiops.com every day.
+# No secrets are needed: every source is a public RSS/Atom feed, and the deploy uses the
+# short-lived GITHUB_TOKEN that Actions issues automatically for each run. If a future
+# source needs an API key, store it under Settings → Secrets and variables → Actions and
+# read it here as ${{ secrets.NAME }}, never in the code.
+name: Daily updates
+
+on:
+  schedule:
+    - cron: "23 1 * * *"   # every day at 01:23 UTC (06:53 IST)
+  workflow_dispatch:        # "Run workflow" button in the Actions tab
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Collect feeds
+        run: python3 scripts/fetch_feeds.py --sources sources.json --out site/data/updates.json --days 45
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

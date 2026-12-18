@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cloud Updates ~ Abdul Matheen</title>
+  <meta name="description" content="Daily-updated news, releases and blog posts for AWS, Kubernetes, Argo CD, Grafana and Terraform, in one page." />
+  <meta name="theme-color" content="#0f141a" />
+  <meta property="og:title" content="Cloud Updates: AWS, Kubernetes, Argo CD, Grafana, Terraform" />
+  <meta property="og:description" content="News, releases and blog posts from official sources, refreshed every day." />
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    try { const m = localStorage.getItem("visual-mode"); if (m === "light" || m === "dark") document.documentElement.dataset.theme = m; } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="styles.css?v=1" />
+</head>
+<body>
+  <header class="topnav">
+    <a class="brand" href="https://matheenaiops.com" title="Back to matheenaiops.com">
+      <img class="mark" src="logo.svg" alt="" width="26" height="26" />
+      <span>matheen<b>.cloud</b></span>
+    </a>
+    <span class="crumb" aria-hidden="true">/</span>
+    <span class="app"><b>Cloud</b> updates</span>
+    <div class="search" role="search">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" /><path d="m11 11 3.5 3.5" /></svg>
+      <input id="q" type="search" placeholder="Search updates, e.g. EKS, Loki, provider" autocomplete="off" spellcheck="false" aria-label="Search updates" />
+      <kbd>/</kbd>
+    </div>
+    <button type="button" class="mode" id="mode" aria-label="Switch light or dark mode" title="Light / dark">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z" /></svg>
+    </button>
+  </header>
+
+  <div class="layout">
+    <nav class="side" aria-label="Topics">
+      <p class="side-title">Topics</p>
+      <ul id="topics"></ul>
+      <p class="side-title side-sub">Sources</p>
+      <ul class="sources" id="sources"></ul>
+    </nav>
+
+    <main id="main">
+      <section class="hero">
+        <h1>Cloud updates</h1>
+        <p class="sub">News, releases and blog posts for <b>AWS</b>, <b>Kubernetes</b>, <b>Argo CD</b>, <b>Grafana</b> and <b>Terraform</b>, collected from official sources and refreshed every day.</p>
+        <p class="stats" id="stats">Loading…</p>
+      </section>
+
+      <div class="filters" role="toolbar" aria-label="Filters">
+        <div class="seg" id="kinds" role="radiogroup" aria-label="Type">
+          <button type="button" role="radio" data-kind="all" aria-checked="true">All</button>
+          <button type="button" role="radio" data-kind="news" aria-checked="false">News</button>
+          <button type="button" role="radio" data-kind="release" aria-checked="false">Releases</button>
+          <button type="button" role="radio" data-kind="blog" aria-checked="false">Blogs</button>
+        </div>
+        <label class="check"><input type="checkbox" id="pre" /> Show pre-releases</label>
+        <label class="check"><input type="checkbox" id="new-only" /> Only new since my last visit</label>
+      </div>
+
+      <div id="feed" aria-live="polite"></div>
+      <p class="empty" id="empty" hidden>No updates match your filters.</p>
+      <button type="button" class="more" id="more" hidden>Show more</button>
+
+      <footer class="footer">
+        <span>© <span id="year"></span> Abdul Matheen · <a href="https://matheenaiops.com">matheenaiops.com</a></span>
+        <span>Collected daily from each project's official feed. Titles and summaries belong to their publishers; links open the original.</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="app.js?v=1"></script>
+</body>
+</html>
