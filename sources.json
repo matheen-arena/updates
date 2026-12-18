@@ -1,32 +1,145 @@
 {
-  "_comment": "Official feeds collected daily by scripts/fetch_feeds.py. topic must match a topic id below; kind is news, release or blog.",
+  "_comment": "Official feeds collected daily by scripts/fetch_feeds.py. topic must match a topic id below; kind is news, release or blog; optional limit = max items kept per source (default 40).",
   "topics": [
-    { "id": "aws", "name": "AWS", "logo": "logos/aws.svg" },
-    { "id": "kubernetes", "name": "Kubernetes", "logo": "logos/kubernetes.svg" },
-    { "id": "argocd", "name": "Argo CD", "logo": "logos/argocd.svg" },
-    { "id": "grafana", "name": "Grafana", "logo": "logos/grafana.svg" },
-    { "id": "terraform", "name": "Terraform", "logo": "logos/terraform.svg" }
+    {
+      "id": "aws",
+      "name": "AWS",
+      "logo": "logos/aws.svg"
+    },
+    {
+      "id": "kubernetes",
+      "name": "Kubernetes",
+      "logo": "logos/kubernetes.svg"
+    },
+    {
+      "id": "argocd",
+      "name": "Argo CD",
+      "logo": "logos/argocd.svg"
+    },
+    {
+      "id": "grafana",
+      "name": "Grafana",
+      "logo": "logos/grafana.svg"
+    },
+    {
+      "id": "terraform",
+      "name": "Terraform",
+      "logo": "logos/terraform.svg"
+    }
   ],
   "sources": [
-    { "id": "aws-whats-new", "topic": "aws", "kind": "news", "name": "AWS What's New", "url": "https://aws.amazon.com/about-aws/whats-new/recent/feed/" },
-    { "id": "aws-news-blog", "topic": "aws", "kind": "blog", "name": "AWS News Blog", "url": "https://aws.amazon.com/blogs/aws/feed/" },
-    { "id": "aws-containers-blog", "topic": "aws", "kind": "blog", "name": "AWS Containers Blog", "url": "https://aws.amazon.com/blogs/containers/feed/" },
-
-    { "id": "k8s-blog", "topic": "kubernetes", "kind": "blog", "name": "Kubernetes Blog", "url": "https://kubernetes.io/feed.xml" },
-    { "id": "k8s-releases", "topic": "kubernetes", "kind": "release", "name": "Kubernetes releases", "url": "https://github.com/kubernetes/kubernetes/releases.atom" },
-
-    { "id": "argocd-releases", "topic": "argocd", "kind": "release", "name": "Argo CD releases", "url": "https://github.com/argoproj/argo-cd/releases.atom" },
-    { "id": "argo-blog", "topic": "argocd", "kind": "blog", "name": "Argo Project blog", "url": "https://blog.argoproj.io/feed" },
-
-    { "id": "grafana-blog", "topic": "grafana", "kind": "blog", "name": "Grafana Labs blog", "url": "https://grafana.com/blog/index.xml" },
-    { "id": "grafana-releases", "topic": "grafana", "kind": "release", "name": "Grafana releases", "url": "https://github.com/grafana/grafana/releases.atom" },
-    { "id": "loki-releases", "topic": "grafana", "kind": "release", "name": "Loki releases", "url": "https://github.com/grafana/loki/releases.atom" },
-    { "id": "mimir-releases", "topic": "grafana", "kind": "release", "name": "Mimir releases", "url": "https://github.com/grafana/mimir/releases.atom" },
-    { "id": "tempo-releases", "topic": "grafana", "kind": "release", "name": "Tempo releases", "url": "https://github.com/grafana/tempo/releases.atom" },
-    { "id": "alloy-releases", "topic": "grafana", "kind": "release", "name": "Alloy releases", "url": "https://github.com/grafana/alloy/releases.atom" },
-
-    { "id": "terraform-releases", "topic": "terraform", "kind": "release", "name": "Terraform releases", "url": "https://github.com/hashicorp/terraform/releases.atom" },
-    { "id": "tf-aws-provider-releases", "topic": "terraform", "kind": "release", "name": "AWS provider releases", "url": "https://github.com/hashicorp/terraform-provider-aws/releases.atom" },
-    { "id": "hashicorp-blog", "topic": "terraform", "kind": "blog", "name": "HashiCorp blog", "url": "https://www.hashicorp.com/blog/feed.xml" }
+    {
+      "id": "aws-whats-new",
+      "topic": "aws",
+      "kind": "news",
+      "name": "AWS What's New",
+      "url": "https://aws.amazon.com/about-aws/whats-new/recent/feed/",
+      "limit": 150
+    },
+    {
+      "id": "aws-news-blog",
+      "topic": "aws",
+      "kind": "blog",
+      "name": "AWS News Blog",
+      "url": "https://aws.amazon.com/blogs/aws/feed/"
+    },
+    {
+      "id": "aws-containers-blog",
+      "topic": "aws",
+      "kind": "blog",
+      "name": "AWS Containers Blog",
+      "url": "https://aws.amazon.com/blogs/containers/feed/"
+    },
+    {
+      "id": "k8s-blog",
+      "topic": "kubernetes",
+      "kind": "blog",
+      "name": "Kubernetes Blog",
+      "url": "https://kubernetes.io/feed.xml"
+    },
+    {
+      "id": "k8s-releases",
+      "topic": "kubernetes",
+      "kind": "release",
+      "name": "Kubernetes releases",
+      "url": "https://github.com/kubernetes/kubernetes/releases.atom"
+    },
+    {
+      "id": "argocd-releases",
+      "topic": "argocd",
+      "kind": "release",
+      "name": "Argo CD releases",
+      "url": "https://github.com/argoproj/argo-cd/releases.atom"
+    },
+    {
+      "id": "argo-blog",
+      "topic": "argocd",
+      "kind": "blog",
+      "name": "Argo Project blog",
+      "url": "https://blog.argoproj.io/feed"
+    },
+    {
+      "id": "grafana-blog",
+      "topic": "grafana",
+      "kind": "blog",
+      "name": "Grafana Labs blog",
+      "url": "https://grafana.com/blog/index.xml"
+    },
+    {
+      "id": "grafana-releases",
+      "topic": "grafana",
+      "kind": "release",
+      "name": "Grafana releases",
+      "url": "https://github.com/grafana/grafana/releases.atom"
+    },
+    {
+      "id": "loki-releases",
+      "topic": "grafana",
+      "kind": "release",
+      "name": "Loki releases",
+      "url": "https://github.com/grafana/loki/releases.atom"
+    },
+    {
+      "id": "mimir-releases",
+      "topic": "grafana",
+      "kind": "release",
+      "name": "Mimir releases",
+      "url": "https://github.com/grafana/mimir/releases.atom"
+    },
+    {
+      "id": "tempo-releases",
+      "topic": "grafana",
+      "kind": "release",
+      "name": "Tempo releases",
+      "url": "https://github.com/grafana/tempo/releases.atom"
+    },
+    {
+      "id": "alloy-releases",
+      "topic": "grafana",
+      "kind": "release",
+      "name": "Alloy releases",
+      "url": "https://github.com/grafana/alloy/releases.atom"
+    },
+    {
+      "id": "terraform-releases",
+      "topic": "terraform",
+      "kind": "release",
+      "name": "Terraform releases",
+      "url": "https://github.com/hashicorp/terraform/releases.atom"
+    },
+    {
+      "id": "tf-aws-provider-releases",
+      "topic": "terraform",
+      "kind": "release",
+      "name": "AWS provider releases",
+      "url": "https://github.com/hashicorp/terraform-provider-aws/releases.atom"
+    },
+    {
+      "id": "hashicorp-blog",
+      "topic": "terraform",
+      "kind": "blog",
+      "name": "HashiCorp blog",
+      "url": "https://www.hashicorp.com/blog/feed.xml"
+    }
   ]
 }

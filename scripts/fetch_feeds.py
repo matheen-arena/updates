@@ -6,19 +6,33 @@ A feed that fails is reported in the output and skipped; the rest still publish.
 
 Usage: python3 scripts/fetch_feeds.py [--sources sources.json] [--out site/data/updates.json] [--days 45]
 """
-import argparse, concurrent.futures as cf, datetime as dt, email.utils, html, json, os, re, sys, urllib.request
+import argparse, concurrent.futures as cf, datetime as dt, email.utils, html, json, os, re, sys, time, urllib.error, urllib.request
 import xml.etree.ElementTree as ET
 
 UA = "matheenaiops-updates/1.0 (+https://updates.matheenaiops.com)"
 ATOM = "{http://www.w3.org/2005/Atom}"
-PER_SOURCE = 40
+PER_SOURCE = 40          # default max items per source; override with "limit" in sources.json
+RSS1 = "{http://purl.org/rss/1.0/}"
 PRERELEASE = re.compile(r"(^|[^a-z])(rc|alpha|beta|pre|preview|nightly)[.\-]?\d*([^a-z]|$)|-rc\b", re.I)
 
 
-def fetch(url, timeout=25):
+def fetch(url, timeout=25, tries=2):
+    """GET with one retry, so a single network blip doesn't drop a source for the day."""
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.5"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+    for attempt in range(tries):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt == tries - 1:
+                raise
+            time.sleep(3)
+
+
+def safe_link(u):
+    """Only http(s) links reach the page (no javascript:, data: or relative URLs)."""
+    u = (u or "").strip()
+    return u if re.match(r"^https?://", u, re.I) else ""
 
 
 def text(s, limit=320):
@@ -57,6 +71,11 @@ def parse(raw):
             summary = e.findtext(ATOM + "summary") or e.findtext(ATOM + "content") or ""
             items.append(dict(title=e.findtext(ATOM + "title") or "", link=link, summary=summary,
                               date=e.findtext(ATOM + "updated") or e.findtext(ATOM + "published")))
+    elif root.tag.endswith("RDF"):  # RSS 1.0 / RDF: items live in the RSS 1.0 namespace, dates in Dublin Core
+        DC = "{http://purl.org/dc/elements/1.1/}"
+        for e in root.iter(RSS1 + "item"):
+            items.append(dict(title=e.findtext(RSS1 + "title") or "", link=(e.findtext(RSS1 + "link") or "").strip(),
+                              summary=e.findtext(RSS1 + "description") or "", date=e.findtext(DC + "date")))
     else:  # RSS 2.0
         for e in root.iter("item"):
             items.append(dict(title=e.findtext("title") or "", link=(e.findtext("link") or "").strip(),
@@ -70,18 +89,19 @@ def collect(src, since):
         out = []
         for it in parse(raw):
             d = when(it["date"])
-            if not d or d < since or not it["link"]:
+            link = safe_link(it["link"])
+            if not d or d < since or not link:
                 continue
             title = text(it["title"], 200)
             if src["kind"] == "release":  # "v3.2.1" → "Argo CD v3.2.1"
                 product = re.sub(r"\s+releases?$", "", src["name"], flags=re.I)
                 if not title.lower().startswith(product.lower()):
                     title = f"{product} {title}"
-            out.append(dict(id=it["link"], source=src["id"], topic=src["topic"], kind=src["kind"], title=title,
-                            link=it["link"], date=d.isoformat().replace("+00:00", "Z"), summary=text(it["summary"]),
+            out.append(dict(id=link, source=src["id"], topic=src["topic"], kind=src["kind"], title=title,
+                            link=link, date=d.isoformat().replace("+00:00", "Z"), summary=text(it["summary"]),
                             prerelease=src["kind"] == "release" and bool(PRERELEASE.search(title))))
         out.sort(key=lambda x: x["date"], reverse=True)
-        return src, out[:PER_SOURCE], None
+        return src, out[:int(src.get("limit", PER_SOURCE))], None
     except Exception as e:  # noqa: BLE001 — one bad feed must not stop the others
         return src, [], f"{type(e).__name__}: {e}"[:200]
 

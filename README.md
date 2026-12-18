@@ -11,7 +11,8 @@ sources.json ──► scripts/fetch_feeds.py ──► site/data/updates.json �
 
 - `.github/workflows/update.yml` runs **every day at 01:23 UTC (06:53 IST)**, on every push to `main`, and on demand (**Actions → Daily updates → Run workflow**).
 - It reads the official RSS/Atom feeds in `sources.json`, keeps the last 45 days, and deploys `site/` to GitHub Pages.
-- A feed that fails is skipped for that day and shown with a red ▲ under *Sources*; everything else still publishes.
+- Each feed is retried once; a feed that still fails is skipped for that day and shown with a red ▲ under *Sources*. Everything else still publishes.
+- Only `http(s)` links are kept, so a feed can't inject other link types into the page.
 
 ## Credentials
 
@@ -27,19 +28,19 @@ sources.json ──► scripts/fetch_feeds.py ──► site/data/updates.json �
 | Grafana | Grafana Labs blog, releases of Grafana, Loki, Mimir, Tempo and Alloy |
 | Terraform | hashicorp/terraform releases, AWS provider releases, HashiCorp blog |
 
-To add one, append an entry to `sources` in `sources.json` (`topic` = an existing topic id, `kind` = `news`, `release` or `blog`). To add a topic, add it to `topics` with a logo in `site/logos/`.
+To add one, append an entry to `sources` in `sources.json` (`topic` = an existing topic id, `kind` = `news`, `release` or `blog`, optional `limit` = max items kept, default 40; AWS What's New uses 150 because it posts dozens a day). To add a topic, add it to `topics` with a logo in `site/logos/`.
 
 ## The page
 
 - Topic menu with counts, **News / Releases / Blogs** filter, search (press `/`).
-- Grouped by day; a red **New** badge marks items published since your last visit, and *Only new since my last visit* hides the rest.
+- Grouped by day; a red **New** badge marks items published since your previous visit (it stays put while you browse and reload), and *Only new since my last visit* hides the rest.
 - Pre-releases (rc, beta, alpha) are hidden unless you tick *Show pre-releases*.
 - Links: `?topic=grafana` opens one topic, `?q=eks` pre-fills the search.
 
 ## One-time setup
 
 1. **Settings → Pages → Build and deployment → Source: _GitHub Actions_.**
-2. **Settings → Pages → Custom domain:** `updates.matheenaiops.com`, Save.
+2. **Settings → Pages → Custom domain:** `updates.matheenaiops.com`, Save. (With GitHub Actions deploys the domain is stored here, not in a CNAME file.)
 3. **Cloudflare DNS:** add a `CNAME` record, name `updates`, target `matheen-arena.github.io`, **DNS only** (grey cloud).
 4. **Actions → Daily updates → Run workflow** for the first build.
 5. Back in **Settings → Pages**, tick **Enforce HTTPS** once the certificate is ready.

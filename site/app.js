@@ -10,7 +10,12 @@
   const KIND = { news: "News", release: "Release", blog: "Blog" };
   const PAGE = 60;
   const state = { topic: "all", kind: "all", q: "", pre: false, newOnly: false, shown: PAGE };
-  const lastVisit = Date.parse(store.get("updates-last-visit") || "") || 0;
+  // "New" = published after your previous session. The baseline is fixed for this browser session, so
+  // reloading doesn't clear the badges; the saved time only moves forward for the next session.
+  const session = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+  if (session.get("updates-baseline") === null) session.set("updates-baseline", store.get("updates-last-visit") || "");
+  const lastVisit = Date.parse(session.get("updates-baseline") || "") || 0;
+  const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "#";
   let DATA = null, TOPICS = {}, SOURCES = {};
 
   const fmtDay = d => {
@@ -48,7 +53,7 @@
     $("#topics").innerHTML = [`<li><button type="button" data-topic="all" class="${state.topic === "all" ? "is-active" : ""}"><span class="tl"><span class="dot-all" aria-hidden="true"></span>All topics</span><span class="n">${all}</span></button></li>`]
       .concat(DATA.topics.map(t => `<li><button type="button" data-topic="${t.id}" class="${state.topic === t.id ? "is-active" : ""}"><span class="tl"><img src="${esc(t.logo)}" alt="" />${esc(t.name)}</span><span class="n">${counts[t.id] || 0}</span></button></li>`)).join("");
     $("#sources").innerHTML = DATA.sources.filter(s => state.topic === "all" || s.topic === state.topic)
-      .map(s => `<li class="${s.ok ? "" : "is-err"}" title="${esc(s.ok ? s.count + " items" : "Not refreshed today: " + (s.error || "error"))}"><span class="st" aria-hidden="true">${s.ok ? "●" : "▲"}</span><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></li>`).join("");
+      .map(s => `<li class="${s.ok ? "" : "is-err"}" title="${esc(s.ok ? s.count + " items" : "Not refreshed today: " + (s.error || "error"))}"><span class="st" aria-hidden="true">${s.ok ? "●" : "▲"}</span><a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a></li>`).join("");
   }
 
   function renderFeed() {
@@ -65,7 +70,7 @@
         <img class="logo" src="${esc(t.logo)}" alt="${esc(t.name)}" width="28" height="28" />
         <div class="body">
           <p class="meta"><span class="badge k-${it.kind}">${KIND[it.kind] || it.kind}</span>${it.prerelease ? '<span class="badge pre">Pre-release</span>' : ""}${isNew ? '<span class="badge new">New</span>' : ""}<span class="src">${esc(s.name || it.source)}</span><time datetime="${esc(it.date)}" title="${esc(d.toLocaleString())}">${ago(d)}</time></p>
-          <h3><a href="${esc(it.link)}" target="_blank" rel="noopener">${mark(it.title, ws)}</a></h3>
+          <h3><a href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener noreferrer">${mark(it.title, ws)}</a></h3>
           ${it.summary ? `<p class="sum">${mark(it.summary, ws)}</p>` : ""}
         </div></li>`;
     }
