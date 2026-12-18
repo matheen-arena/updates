@@ -1,1 +1,52 @@
 # updates
+
+**Cloud updates**, served at **https://updates.matheenaiops.com**: news, releases and blog posts for **AWS, Kubernetes, Argo CD, Grafana and Terraform** on one page, refreshed every day.
+
+## How it works
+
+```
+sources.json ──► scripts/fetch_feeds.py ──► site/data/updates.json ──► GitHub Pages
+ (official feeds)     (daily, in GitHub Actions)        (built, not committed)
+```
+
+- `.github/workflows/update.yml` runs **every day at 01:23 UTC (06:53 IST)**, on every push to `main`, and on demand (**Actions → Daily updates → Run workflow**).
+- It reads the official RSS/Atom feeds in `sources.json`, keeps the last 45 days, and deploys `site/` to GitHub Pages.
+- A feed that fails is skipped for that day and shown with a red ▲ under *Sources*; everything else still publishes.
+
+## Credentials
+
+**None are needed or stored.** Every source is a public feed, and the deploy uses the short-lived `GITHUB_TOKEN` that GitHub Actions creates for each run. If you ever add a source that needs an API key, save it under **Settings → Secrets and variables → Actions → New repository secret** and pass it to the script in the workflow as `${{ secrets.YOUR_SECRET }}`. Never put a key in this repo.
+
+## Sources
+
+| Topic | Sources |
+| --- | --- |
+| AWS | What's New, AWS News Blog, AWS Containers Blog |
+| Kubernetes | Kubernetes Blog, kubernetes/kubernetes releases |
+| Argo CD | argoproj/argo-cd releases, Argo Project blog |
+| Grafana | Grafana Labs blog, releases of Grafana, Loki, Mimir, Tempo and Alloy |
+| Terraform | hashicorp/terraform releases, AWS provider releases, HashiCorp blog |
+
+To add one, append an entry to `sources` in `sources.json` (`topic` = an existing topic id, `kind` = `news`, `release` or `blog`). To add a topic, add it to `topics` with a logo in `site/logos/`.
+
+## The page
+
+- Topic menu with counts, **News / Releases / Blogs** filter, search (press `/`).
+- Grouped by day; a red **New** badge marks items published since your last visit, and *Only new since my last visit* hides the rest.
+- Pre-releases (rc, beta, alpha) are hidden unless you tick *Show pre-releases*.
+- Links: `?topic=grafana` opens one topic, `?q=eks` pre-fills the search.
+
+## One-time setup
+
+1. **Settings → Pages → Build and deployment → Source: _GitHub Actions_.**
+2. **Settings → Pages → Custom domain:** `updates.matheenaiops.com`, Save.
+3. **Cloudflare DNS:** add a `CNAME` record, name `updates`, target `matheen-arena.github.io`, **DNS only** (grey cloud).
+4. **Actions → Daily updates → Run workflow** for the first build.
+5. Back in **Settings → Pages**, tick **Enforce HTTPS** once the certificate is ready.
+
+## Run locally
+
+```bash
+python3 scripts/fetch_feeds.py          # writes site/data/updates.json
+cd site && python3 -m http.server 8000  # open http://localhost:8000
+```
