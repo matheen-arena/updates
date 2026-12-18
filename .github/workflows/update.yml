@@ -1,4 +1,4 @@
-# Rebuilds and publishes updates.matheenaiops.com every day.
+# Rebuilds and publishes updates.matheenaiops.com every hour from 1 PM to 1 AM IST.
 # No secrets are needed: every source is a public RSS/Atom feed, and the deploy uses the
 # short-lived GITHUB_TOKEN that Actions issues automatically for each run. If a future
 # source needs an API key, store it under Settings → Secrets and variables → Actions and
@@ -7,7 +7,7 @@ name: Daily updates
 
 on:
   schedule:
-    - cron: "23 1 * * *"   # every day at 01:23 UTC (06:53 IST)
+    - cron: "30 7-19 * * *"   # hourly, 07:30–19:30 UTC = 1:00 PM–1:00 AM IST (13 runs a day)
   workflow_dispatch:        # "Run workflow" button in the Actions tab
   push:
     branches: [main]

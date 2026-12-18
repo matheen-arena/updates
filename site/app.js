@@ -1,4 +1,4 @@
-/* Cloud updates — renders data/updates.json (built daily by scripts/fetch_feeds.py). */
+/* Cloud updates — renders data/updates.json (built hourly by scripts/fetch_feeds.py). */
 (function () {
   "use strict";
   const $ = (s, r = document) => r.querySelector(s);

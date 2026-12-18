@@ -1,15 +1,15 @@
 # updates
 
-**Cloud updates**, served at **https://updates.matheenaiops.com**: news, releases and blog posts for **AWS, Kubernetes, Argo CD, Grafana and Terraform** on one page, refreshed every day.
+**Cloud updates**, served at **https://updates.matheenaiops.com**: news, releases and blog posts for **AWS, Kubernetes, Argo CD, Grafana and Terraform** on one page, refreshed every hour from 1 PM to 1 AM IST.
 
 ## How it works
 
 ```
 sources.json ──► scripts/fetch_feeds.py ──► site/data/updates.json ──► GitHub Pages
- (official feeds)     (daily, in GitHub Actions)        (built, not committed)
+ (official feeds)     (hourly, in GitHub Actions)       (built, not committed)
 ```
 
-- `.github/workflows/update.yml` runs **every day at 01:23 UTC (06:53 IST)**, on every push to `main`, and on demand (**Actions → Daily updates → Run workflow**).
+- `.github/workflows/update.yml` runs **every hour from 1:00 PM to 1:00 AM IST** (cron `30 7-19 * * *`, in UTC; GitHub can start scheduled runs a few minutes late), on every push to `main`, and on demand (**Actions → Daily updates → Run workflow**).
 - It reads the official RSS/Atom feeds in `sources.json`, keeps the last 45 days, and deploys `site/` to GitHub Pages.
 - Each feed is retried once; a feed that still fails is skipped for that day and shown with a red ▲ under *Sources*. Everything else still publishes.
 - Only `http(s)` links are kept, so a feed can't inject other link types into the page.
