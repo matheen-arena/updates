@@ -27,9 +27,9 @@
       "logo": "logos/terraform.svg"
     },
     {
-      "id": "hackernews",
-      "name": "Hacker News",
-      "logo": "logos/hackernews.svg"
+      "id": "thehackernews",
+      "name": "The Hacker News",
+      "logo": "logos/thehackernews.svg"
     }
   ],
   "sources": [
@@ -163,14 +163,12 @@
       "home": "https://www.hashicorp.com/blog"
     },
     {
-      "id": "hn-frontpage",
-      "topic": "hackernews",
+      "id": "thehackernews",
+      "topic": "thehackernews",
       "kind": "news",
-      "name": "Hacker News front page",
-      "url": "https://news.ycombinator.com/rss",
-      "home": "https://news.ycombinator.com/",
-      "limit": 30,
-      "summary": false
+      "name": "The Hacker News",
+      "url": "https://feeds.feedburner.com/TheHackersNews",
+      "home": "https://thehackernews.com/"
     }
   ]
 }

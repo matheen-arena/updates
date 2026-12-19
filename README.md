@@ -1,6 +1,6 @@
 # updates
 
-**Cloud updates**, served at **https://updates.matheenaiops.com**: news, releases and blog posts for **AWS, Kubernetes, Argo CD, Grafana, Terraform** and the **Hacker News** front page on one page, refreshed every hour from 11 AM to 1 AM IST.
+**Cloud updates**, served at **https://updates.matheenaiops.com**: news, releases and blog posts for **AWS, Kubernetes, Argo CD, Grafana, Terraform** and cybersecurity news from **The Hacker News** on one page, refreshed every hour from 11 AM to 1 AM IST.
 
 No server, no database, no credentials: a scheduled GitHub Actions workflow reads public feeds, builds a JSON file and publishes the static page to GitHub Pages.
 
@@ -59,25 +59,23 @@ The workflow (`.github/workflows/update.yml`, named **Daily updates** in the Act
 | Argo CD | argoproj/argo-cd releases, Argo Project blog |
 | Grafana | Grafana Labs blog, releases of Grafana, Loki, Mimir, Tempo and Alloy |
 | Terraform | hashicorp/terraform releases, AWS provider releases, HashiCorp blog |
-| Hacker News | Front page (`news.ycombinator.com/rss`: the top 30 stories at the time of each run) |
+| The Hacker News | Cybersecurity news from thehackernews.com (its official feed, `feeds.feedburner.com/TheHackersNews`) |
 
 ### `sources.json` format
 
 ```json
 {
   "topics": [
-    { "id": "hackernews", "name": "Hacker News", "logo": "logos/hackernews.svg" }
+    { "id": "thehackernews", "name": "The Hacker News", "logo": "logos/thehackernews.svg" }
   ],
   "sources": [
     {
-      "id": "hn-frontpage",
-      "topic": "hackernews",
+      "id": "thehackernews",
+      "topic": "thehackernews",
       "kind": "news",
-      "name": "Hacker News front page",
-      "url": "https://news.ycombinator.com/rss",
-      "home": "https://news.ycombinator.com/",
-      "limit": 30,
-      "summary": false
+      "name": "The Hacker News",
+      "url": "https://feeds.feedburner.com/TheHackersNews",
+      "home": "https://thehackernews.com/"
     }
   ]
 }
@@ -87,9 +85,9 @@ The workflow (`.github/workflows/update.yml`, named **Daily updates** in the Act
 
 | Field | Meaning |
 | --- | --- |
-| `id` | Short unique id, lower case (used in links like `?topic=hackernews`) |
+| `id` | Short unique id, lower case (used in links like `?topic=thehackernews`) |
 | `name` | Shown in the sidebar and on each item |
-| `logo` | Image in `site/logos/` (SVG or PNG, square) |
+| `logo` | Image in `site/logos/` (SVG or PNG, square). The Hacker News currently uses a neutral shield icon (`site/logos/thehackernews.svg`); replace that file with the official logo to change it |
 
 **Source fields**
 
@@ -102,7 +100,7 @@ The workflow (`.github/workflows/update.yml`, named **Daily updates** in the Act
 | `url` | yes | The RSS or Atom feed (RSS 2.0, RSS 1.0 / RDF and Atom are supported) |
 | `home` | recommended | The normal web page the sidebar links to (instead of the raw feed) |
 | `limit` | no | Max items kept from this feed (default 40). AWS What's New uses 150 because it posts dozens a day |
-| `summary` | no | `false` hides the feed's description (Hacker News only sends the word "Comments") |
+| `summary` | no | `false` hides the feed's description (useful for feeds whose description is just a link such as "Comments") |
 
 ### Add a feed
 
