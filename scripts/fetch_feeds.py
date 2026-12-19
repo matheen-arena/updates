@@ -98,7 +98,8 @@ def collect(src, since):
                 if not title.lower().startswith(product.lower()):
                     title = f"{product} {title}"
             out.append(dict(id=link, source=src["id"], topic=src["topic"], kind=src["kind"], title=title,
-                            link=link, date=d.isoformat().replace("+00:00", "Z"), summary=text(it["summary"]),
+                            link=link, date=d.isoformat().replace("+00:00", "Z"),
+                            summary=text(it["summary"]) if src.get("summary", True) else "",
                             prerelease=src["kind"] == "release" and bool(PRERELEASE.search(title))))
         out.sort(key=lambda x: x["date"], reverse=True)
         return src, out[:int(src.get("limit", PER_SOURCE))], None

@@ -25,6 +25,11 @@
       "id": "terraform",
       "name": "Terraform",
       "logo": "logos/terraform.svg"
+    },
+    {
+      "id": "hackernews",
+      "name": "Hacker News",
+      "logo": "logos/hackernews.svg"
     }
   ],
   "sources": [
@@ -156,6 +161,16 @@
       "name": "HashiCorp blog",
       "url": "https://www.hashicorp.com/blog/feed.xml",
       "home": "https://www.hashicorp.com/blog"
+    },
+    {
+      "id": "hn-frontpage",
+      "topic": "hackernews",
+      "kind": "news",
+      "name": "Hacker News front page",
+      "url": "https://news.ycombinator.com/rss",
+      "home": "https://news.ycombinator.com/",
+      "limit": 30,
+      "summary": false
     }
   ]
 }

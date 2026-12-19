@@ -1,13 +1,21 @@
-# Rebuilds and publishes updates.matheenaiops.com every hour from 1 PM to 1 AM IST.
+# Rebuilds and publishes updates.matheenaiops.com every hour from 11 AM to 1 AM IST.
 # No secrets are needed: every source is a public RSS/Atom feed, and the deploy uses the
 # short-lived GITHUB_TOKEN that Actions issues automatically for each run. If a future
 # source needs an API key, store it under Settings → Secrets and variables → Actions and
 # read it here as ${{ secrets.NAME }}, never in the code.
+#
+# Schedule (cron is in UTC; IST = UTC + 5:30):
+#   main    "41 5-19 * * *"  → 11:11 AM, 12:11 PM … 1:11 AM IST (15 runs a day)
+#   backup  "11 6-19 * * *"  → half an hour after each main run (11:41 AM … 12:41 AM IST); it only
+#                              builds when no run succeeded in the last 45 minutes, i.e. when GitHub
+#                              delayed or dropped the main run (GitHub drops scheduled runs when busy,
+#                              most often around :00 and :30, which is why odd minutes are used).
 name: Daily updates
 
 on:
   schedule:
-    - cron: "30 7-19 * * *"   # hourly, 07:30–19:30 UTC = 1:00 PM–1:00 AM IST (13 runs a day)
+    - cron: "41 5-19 * * *"
+    - cron: "11 6-19 * * *"
   workflow_dispatch:        # "Run workflow" button in the Actions tab
   push:
     branches: [main]
@@ -16,13 +24,42 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read          # lets the gate read this workflow's recent runs
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
+  # Decides whether to build. Pushes, manual runs and the main schedule always build; the backup
+  # schedule builds only if no run of this workflow succeeded in the last 45 minutes.
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.check.outputs.go }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          CRON: ${{ github.event.schedule }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$EVENT" != "schedule" ] || [ "$CRON" = "41 5-19 * * *" ]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          last=$(gh api "repos/$REPO/actions/workflows/update.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].updated_at // empty')
+          if [ -n "$last" ] && [ $(( $(date -u +%s) - $(date -u -d "$last" +%s) )) -lt 2700 ]; then
+            echo "Last successful run at $last (under 45 minutes ago): skipping the backup build."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "No successful run in the last 45 minutes: building."
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
